@@ -18,7 +18,7 @@
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.1" />
     <PackageReference Include="KubernetesClient" Version="21.0.41" />
-    <PackageReference Include="MessagePack" Version="3.1.12" />
+    <PackageReference Include="MessagePack" Version="4.0.0" />
     <ProjectReference Include="..\BervProject.WebApi.Boilerplate\BervProject.WebApi.Boilerplate.csproj" />
     <ProjectReference Include="..\BervProject.WebApi.Boilerplate.MigrationService\BervProject.WebApi.Boilerplate.MigrationService.csproj" />
   </ItemGroup>
