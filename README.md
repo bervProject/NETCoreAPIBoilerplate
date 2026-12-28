@@ -12,6 +12,41 @@ Net Core Web API Boilerplate for My Project
 |:---:|:---:|:---:|:---:|
 | [![Build .NET](https://github.com/bervProject/NETCoreAPIBoilerplate/actions/workflows/build-and-dockerize.yml/badge.svg)](https://github.com/bervProject/NETCoreAPIBoilerplate/actions/workflows/build-and-dockerize.yml) | [![Dockerize](https://github.com/bervProject/NETCoreAPIBoilerplate/actions/workflows/docker.yml/badge.svg)](https://github.com/bervProject/NETCoreAPIBoilerplate/actions/workflows/docker.yml)   |  [![Build Status](https://dev.azure.com/berviantoleo/NETCoreWebAPIBoilerplate/_apis/build/status/bervProject.NETCoreAPIBoilerplate?branchName=main)](https://dev.azure.com/berviantoleo/NETCoreWebAPIBoilerplate/_build/latest?definitionId=6&branchName=main) | [![codecov](https://codecov.io/gh/bervProject/NETCoreAPIBoilerplate/branch/main/graph/badge.svg?token=4OP6CFN2PX)](https://codecov.io/gh/bervProject/NETCoreAPIBoilerplate) |
 
+## AWS Parameter Store
+
+The API can load configuration from AWS Systems Manager Parameter Store. It is off by default and turns on when `AWS:ParameterStore:Path` is set. Parameters override values from `appsettings.json`.
+
+| Setting | Description |
+|:---|:---|
+| `AWS:ParameterStore:Path` | Parameter path prefix, for example `/boilerplate/`. Empty disables the feature. |
+| `AWS:ParameterStore:Optional` | Default `true`. Set `false` to fail startup if parameters can't be loaded. |
+| `AWS:ParameterStore:ReloadAfterMinutes` | Reload parameters at this interval. Not set by default. |
+
+Enable it in `appsettings.json` or with an environment variable:
+
+```powershell
+$env:AWS__ParameterStore__Path = "/boilerplate/"
+```
+
+Parameter names map to configuration keys by removing the prefix and turning `/` into `:`. For example:
+
+| Parameter name | Configuration key |
+|:---|:---|
+| `/boilerplate/ConnectionStrings/Redis` | `ConnectionStrings:Redis` |
+| `/boilerplate/AWS/Email/Location` | `AWS:Email:Location` |
+
+AWS credentials and region come from the default AWS SDK chain (environment variables, profile, or IAM role). The identity needs `ssm:GetParametersByPath` on the path, and `kms:Decrypt` for SecureString parameters.
+
+### With the Aspire AppHost
+
+The AppHost forwards the path to `apiservice` when it is set. Region and credentials (`AWS_REGION`, `AWS_PROFILE`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`) are forwarded if present in the AppHost configuration.
+
+```powershell
+$env:AWS__ParameterStore__Path = "/boilerplate/"
+$env:AWS_REGION = "ap-southeast-1"
+aspire start
+```
+
 ## LICENSE
 
 MIT
